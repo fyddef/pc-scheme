@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Интерактивная схема устройства ПК</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>Устройство игрового ПК</h1>
+      <p class="subtitle">Наведите или нажмите на компонент схемы, чтобы увидеть принцип работы и частые проблемы</p>
+    </div>
+    <div class="mode-switch" role="group" aria-label="Режим карточки">
+      <button id="btn-info" class="mode-btn active" type="button">Принцип работы</button>
+      <button id="btn-issues" class="mode-btn" type="button">Частые проблемы</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="diagram-panel" aria-label="Схема ПК">
+      <svg id="pc-svg" viewBox="0 0 800 520" class="pc-svg" role="img" aria-label="Схема компонентов внутри системного блока">
+        <!-- Внешний корпус -->
+        <rect x="150" y="35" width="430" height="450" rx="22" class="case-shell" />
+        <rect x="168" y="53" width="394" height="414" rx="14" class="case-inner" />
+
+        <!-- Линии связи компонентов с шиной / платой -->
+        <line x1="275" y1="150" x2="365" y2="150" class="bus-line" />
+        <line x1="425" y1="150" x2="455" y2="150" class="bus-line" />
+        <line x1="395" y1="185" x2="395" y2="275" class="bus-line" />
+        <line x1="280" y1="405" x2="395" y2="405" class="bus-line" />
+        <line x1="395" y1="335" x2="395" y2="405" class="bus-line" />
+
+        <!-- Компонент: Охлаждение / Кулер -->
+        <g class="part-node" data-part="cooler" tabindex="0" role="button" aria-label="Система охлаждения">
+          <rect x="200" y="95" width="75" height="110" rx="10" class="part-box" />
+          <line x1="215" y1="115" x2="260" y2="115" class="fin-line" />
+          <line x1="215" y1="132" x2="260" y2="132" class="fin-line" />
+          <line x1="215" y1="149" x2="260" y2="149" class="fin-line" />
+          <line x1="215" y1="166" x2="260" y2="166" class="fin-line" />
+          <line x1="215" y1="183" x2="260" y2="183" class="fin-line" />
+          <text x="237" y="224" text-anchor="anchor" class="part-label">COOLER</text>
+        </g>
+
+        <!-- Компонент: Процессор (CPU) -->
+        <g class="part-node" data-part="cpu" tabindex="0" role="button" aria-label="Процессор">
+          <rect x="365" y="115" width="60" height="60" rx="8" class="part-box accent-cpu" />
+          <text x="395" y="142" text-anchor="middle" class="part-title">CPU</text>
+          <text x="395" y="159" text-anchor="middle" class="part-sub">Сокет</text>
+        </g>
+
+        <!-- Компонент: Оперативная память (RAM) -->
+        <g class="part-node" data-part="ram" tabindex="0" role="button" aria-label="Оперативная память">
+          <rect x="455" y="95" width="28" height="110" rx="6" class="part-box accent-ram" />
+          <rect x="492" y="95" width="28" height="110" rx="6" class="part-box accent-ram" />
+          <text x="488" y="224" text-anchor="middle" class="part-label">RAM</text>
+        </g>
+
+        <!-- Компонент: Видеокарта (GPU) -->
+        <g class="part-node" data-part="gpu" tabindex="0" role="button" aria-label="Видеокарта">
+          <rect x="245" y="275" width="275" height="60" rx="10" class="part-box accent-gpu" />
+          <text x="382" y="302" text-anchor="middle" class="part-title">GPU (Видеокарта)</text>
+          <text x="382" y="319" text-anchor="middle" class="part-sub">Слот PCIe x16</text>
+        </g>
+
+        <!-- Компонент: Накопитель (SSD) -->
+        <g class="part-node" data-part="ssd" tabindex="0" role="button" aria-label="SSD накопитель">
+          <rect x="405" y="210" width="115" height="28" rx="6" class="part-box" />
+          <text x="462" y="228" text-anchor="middle" class="part-label">NVMe SSD</text>
+        </g>
+
+        <!-- Компонент: Блок питания (PSU) -->
+        <g class="part-node" data-part="psu" tabindex="0" role="button" aria-label="Блок питания">
+          <rect x="185" y="375" width="145" height="72" rx="10" class="part-box accent-psu" />
+          <text x="257" y="406" text-anchor="middle" class="part-title">PSU</text>
+          <text x="257" y="424" text-anchor="middle" class="part-sub">230В → 12В / 5В / 3.3В</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <span><i class="dot dot-cpu"></i> Вычисления и память</span>
+        <span><i class="dot dot-gpu"></i> Графика и вывод</span>
+        <span><i class="dot dot-psu"></i> Питание</span>
+      </div>
+    </section>
+
+    <aside id="inspector" class="inspector-panel" aria-live="polite">
+      <span id="part-badge" class="badge">Выбор узла</span>
+      <h2 id="part-name">Нажмите на любой узел на схеме</h2>
+      <p id="part-summary" class="summary">
+        Справа появится краткое описание назначения компонента, ключевые характеристики и типичные симптомы сбоев.
+      </p>
+
+      <div id="part-specs" class="specs-box"></div>
+      <div id="part-details" class="details-box"></div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
